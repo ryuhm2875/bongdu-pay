@@ -1163,6 +1163,17 @@ function fbRefresh() {
   renderAll();
 }
 
+/* Firebase는 키가 숫자(학생 번호)뿐이면 객체를 배열로 바꿔서 돌려줍니다.
+   예전 코드는 배열이면 '깨진 값'으로 보고 비워 버려서, 서버에 있던 이벤트 점수가
+   불러올 때마다 사라졌습니다. 배열이면 다시 {학생번호: 값} 모양으로 되돌립니다. */
+function evObj(v) {
+  if (!v || typeof v !== 'object') return {};
+  if (!Array.isArray(v)) return v;
+  const o = {};
+  v.forEach((x, i) => { if (x !== null && x !== undefined) o[String(i)] = x; });
+  return o;
+}
+
 function mergeData(remote) {
   const photoMap = {};
   D.students.forEach(s => { if(s.photo) photoMap[s.id] = s.photo; });
@@ -1188,10 +1199,10 @@ function mergeData(remote) {
   if (!merged.draw || merged.draw === DEF.draw) merged.draw = JSON.parse(JSON.stringify(DEF.draw));
   if (!Array.isArray(merged.draw.picks)) merged.draw.picks = [];
   if (!merged.event || merged.event === DEF.event) merged.event = JSON.parse(JSON.stringify(DEF.event));
-  if (!merged.event.scores || typeof merged.event.scores !== 'object' || Array.isArray(merged.event.scores)) merged.event.scores = {};
+  merged.event.scores = evObj(merged.event.scores);
   if (!Array.isArray(merged.event.rivals)) merged.event.rivals = JSON.parse(JSON.stringify(DEF.event.rivals));
   if (typeof merged.event.settledAt !== 'string') merged.event.settledAt = '';
-  if (!merged.event.applied || typeof merged.event.applied !== 'object' || Array.isArray(merged.event.applied)) merged.event.applied = {};
+  merged.event.applied = evObj(merged.event.applied);
   return merged;
 }
 
@@ -1274,10 +1285,10 @@ let D = JSON.parse(localStorage.getItem('bongdu')||'null') || JSON.parse(JSON.st
 if(!D.seating)D.seating={desks:[],perRow:6,snap:true};
 if(!D.draw)D.draw={max:10,picks:[]};
 if(!D.event||typeof D.event!=='object')D.event=JSON.parse(JSON.stringify(DEF.event));
-if(!D.event.scores||typeof D.event.scores!=='object'||Array.isArray(D.event.scores))D.event.scores={};
+D.event.scores=evObj(D.event.scores);
 if(!Array.isArray(D.event.rivals))D.event.rivals=JSON.parse(JSON.stringify(DEF.event.rivals));
 if(typeof D.event.settledAt!=='string')D.event.settledAt='';
-if(!D.event.applied||typeof D.event.applied!=='object'||Array.isArray(D.event.applied))D.event.applied={};
+D.event.applied=evObj(D.event.applied);
 
 // 사진은 로컬에만 저장 (Firebase 용량 절약)
 function getPhotos() {
@@ -2770,10 +2781,10 @@ EV_S2.forEach(x=>{EV_LABEL['s2_'+x[0]]=x[1];EV_NAME['s2_'+x[0]]=x[2];EV_GROUP['s
 function evEnsure(){
   if(D.event===DEF.event)D.event=JSON.parse(JSON.stringify(DEF.event));
   if(!D.event||typeof D.event!=='object')D.event=JSON.parse(JSON.stringify(DEF.event));
-  if(!D.event.scores||typeof D.event.scores!=='object'||Array.isArray(D.event.scores))D.event.scores={};
+  D.event.scores=evObj(D.event.scores);
   if(!Array.isArray(D.event.rivals))D.event.rivals=JSON.parse(JSON.stringify(DEF.event.rivals));
   if(typeof D.event.settledAt!=='string')D.event.settledAt='';
-  if(!D.event.applied||typeof D.event.applied!=='object'||Array.isArray(D.event.applied))D.event.applied={};
+  D.event.applied=evObj(D.event.applied);
   /* 예전 구조(국어 1·2차 + 수동 평균 + 등락 직접 입력)는 새 구조로 정리.
      국어 2차(kor2)만 새 2차 국어 칸으로 이어받고, 손으로 넣던 평균·등락 값은 쓰지 않습니다. */
   Object.keys(D.event.scores).forEach(k=>{
