@@ -1313,14 +1313,24 @@ function localSave() {
   const noPhoto = { ...D, students: D.students.map(s => ({ ...s, photo: undefined })) };
   localStorage.setItem('bongdu', JSON.stringify(noPhoto));
 }
-async function save() {
+/* 저장: 이벤트 점수(event/scores)는 빼고 올림.
+   점수는 칸을 떠날 때 학생별로 따로 저장되므로, 룰렛·상점·정산 같은 다른 저장이
+   (혹시 그 창의 점수가 오래된 상태라도) 서버 점수를 덮어쓰지 못하게 합니다.
+   full=true는 처음 연결해서 서버가 비어 있을 때만 사용. */
+async function save(full) {
   localSave();
   if (USE_FB) {
     // 사진 제외하고 Firebase에 저장
     const noPhoto = { ...D, students: D.students.map(s => {
       const {photo, ...rest} = s; return rest;
     })};
-    await fbSet('', noPhoto);
+    if (full === true) { await fbSet('', noPhoto); return; }
+    const ev = noPhoto.event || {};
+    delete noPhoto.event;
+    noPhoto['event/rivals'] = ev.rivals || [];
+    noPhoto['event/settledAt'] = ev.settledAt || '';
+    noPhoto['event/applied'] = ev.applied || {};
+    await fbPatch('', noPhoto);
   }
 }
 
@@ -1358,7 +1368,7 @@ async function connectFirebase() {
       localSave();
     } else {
       // 첫 연결 — 로컬 데이터를 Firebase에 업로드
-      await save();
+      await save(true);
     }
     document.getElementById('setup-screen').classList.add('hidden');
     document.getElementById('mode-label').textContent = `☁️ Firebase 연동 중 (${room})`;
@@ -2467,7 +2477,7 @@ function doImp(e){
       imp.students.forEach(s=>{if(s.photo){photos[s.id]=s.photo;s.photo=undefined;}});
       localStorage.setItem('bongdu_photos',JSON.stringify(photos));
       D=imp;
-      if(USE_FB)save(); else localSave();
+      if(USE_FB)save(true); else localSave();
       renderAll();toast('복원 완료 ✓');
     }catch{toast('파일 형식이 올바르지 않아요.');}
   };
@@ -3389,7 +3399,7 @@ function evResetScores(){
   if(!confirm('입력한 점수를 모두 지울까요?\n(맞수 대진과 이미 지급된 BP는 그대로 남습니다.)'))return;
   D.event.scores={};
   D.event.applied={};
-  save();renderEvent();toast('입력값 초기화 ✓');
+  save();evPush('/event/scores');renderEvent();toast('입력값 초기화 ✓');
 }
 
 function evDesc(r){
