@@ -869,13 +869,13 @@ nav{background:var(--canvas);height:56px;display:flex;align-items:center;justify
     </div>
 
     <div class="ev-note">
-      <b>입력 방법</b> · 각 학생의 <b>1차(영·수·과·역)</b>와 <b>2차(국·영·수·과·역·기)</b> 점수를 넣고 <b>칸을 떠나면(Enter·Tab·다른 곳 클릭)</b> 그 순간 <b>1차·2차 평균</b>과 <b>4과목(영·수·과·역) 등락</b>이 계산되고 바로 저장됩니다. 저장되면 칸 테두리가 잠깐 초록색, 실패하면 빨간색으로 바뀝니다(이 PC에는 남아 있고 자동으로 다시 보냅니다). 평균은 입력한 과목만으로 내고 소수 첫째 자리에서 반올림합니다.<br>
+      <b>입력 방법</b> · 각 학생의 <b>1차(역·수·과·영)</b>와 <b>2차(국·역·수·과·영·기)</b> 점수를 넣고 <b>칸을 떠나면(Enter·Tab·다른 곳 클릭)</b> 그 순간 <b>1차·2차 평균</b>과 <b>4과목(역·수·과·영) 등락</b>이 계산되고 바로 저장됩니다. 저장되면 칸 테두리가 잠깐 초록색, 실패하면 빨간색으로 바뀝니다(이 PC에는 남아 있고 자동으로 다시 보냅니다). 평균은 입력한 과목만으로 내고 소수 첫째 자리에서 반올림합니다.<br>
       <b>키보드</b> · <b>Enter·↓·↑</b> = 같은 과목의 다음·이전 학생, <b>Tab</b> = 다음 칸, <b>←·→</b> = 옆 칸(커서가 끝에 있을 때).<br>
       <b>복붙</b> · 엑셀·구글시트에서 복사한 표(탭·줄바꿈)를 점수 칸 아무 곳에나 붙여넣으면 가로(과목)·세로(학생) 순서로 채워지고 바로 저장됩니다.
     </div>
 
     <div class="ev-note">
-      <b>정산 규칙</b> · 국어 2차 <b>100점 +20,000</b> · 국어 반 평균 <b>70점↑ 🍕 피자 파티</b> · 국어 맞수 승 <b>+8,000</b> · 2차 평균 &gt; 1차 평균 <b>+5,000</b> · 평균 맞수 승 <b>+5,000</b> · 영·수·과·역 등락 합계 <b>%만큼 보너스 지급 전 잔액</b>에 적용 · 동점은 무승부(미지급) · 최종 잔액은 0 BP 아래로 내려가지 않습니다.
+      <b>정산 규칙</b> · 국어 2차 <b>100점 +20,000</b> · 국어 반 평균 <b>70점↑ 🍕 피자 파티</b> · 국어 맞수 승 <b>+8,000</b> · 2차 평균 &gt; 1차 평균 <b>+5,000</b> · 평균 맞수 승 <b>+5,000</b> · 역·수·과·영 등락 합계 <b>%만큼 보너스 지급 전 잔액</b>에 적용 · 동점은 무승부(미지급) · 최종 잔액은 0 BP 아래로 내려가지 않습니다.
     </div>
 
     <div class="ev-tools">
@@ -2751,18 +2751,18 @@ if(g)g.addEventListener('keydown',e=>{if(e.key==='Enter')crDrawGuest();});})();
 
 /* ════════════════════════════════════
    EVENT — 2026 2학기 2차 시험 기념 대박 이벤트
-   1차 4과목(영·수·과·역) · 2차 6과목(국·영·수·과·역·기)
+   1차 4과목(역·수·과·영) · 2차 6과목(국·역·수·과·영·기)
    원점수만 입력하면 평균 · 4과목 등락 · 보너스를 자동 계산
 ════════════════════════════════════ */
 let evRivalsOpen=true, evSaveTimer=null;
 
 /* 과목 정의: [키, 한 글자, 이름] */
-const EV_S1=[['eng','영','영어'],['math','수','수학'],['sci','과','과학'],['hist','역','역사']];
-const EV_S2=[['kor','국','국어'],['eng','영','영어'],['math','수','수학'],['sci','과','과학'],['hist','역','역사'],['tech','기','기술·가정']];
+const EV_S1=[['hist','역','역사'],['math','수','수학'],['sci','과','과학'],['eng','영','영어']];
+const EV_S2=[['kor','국','국어'],['hist','역','역사'],['math','수','수학'],['sci','과','과학'],['eng','영','영어'],['tech','기','기술·가정']];
 const EV_S1F=EV_S1.map(x=>'s1_'+x[0]);        // 1차 필드 키
 const EV_S2F=EV_S2.map(x=>'s2_'+x[0]);        // 2차 필드 키
 const EV_FIELDS=EV_S1F.concat(EV_S2F);        // 한 학생 안 입력 순서 = Tab 순서
-const EV_COMMON=['eng','math','sci','hist'];  // 1·2차 공통 → 4과목 등락 대상
+const EV_COMMON=['hist','math','sci','eng'];  // 1·2차 공통 → 4과목 등락 대상
 const EV_LABEL={}, EV_NAME={}, EV_GROUP={};
 EV_S1.forEach(x=>{EV_LABEL['s1_'+x[0]]=x[1];EV_NAME['s1_'+x[0]]=x[2];EV_GROUP['s1_'+x[0]]='s1';});
 EV_S2.forEach(x=>{EV_LABEL['s2_'+x[0]]=x[1];EV_NAME['s2_'+x[0]]=x[2];EV_GROUP['s2_'+x[0]]='s2';});
@@ -2799,7 +2799,7 @@ function evAvg(rec,fields){
   if(!vs.length)return null;
   return evRound1(vs.reduce((a,b)=>a+b,0)/vs.length);
 }
-/* 4과목(영·수·과·역) 등락: 두 시험 모두 입력된 과목만 (2차 − 1차) */
+/* 4과목(역·수·과·영) 등락: 두 시험 모두 입력된 과목만 (2차 − 1차) */
 function evDiffs(rec){
   const map={},order=[];
   EV_COMMON.forEach(k=>{
@@ -3028,12 +3028,12 @@ function evRowHtml(r){
     </div>
     <div class="ev-cbody">
       <div class="ev-grp">
-        <span class="ev-grp-h">1차<em>영·수·과·역</em></span>
+        <span class="ev-grp-h">1차<em>역·수·과·영</em></span>
         <div class="ev-cells">${evCellsHtml(id,sc,EV_S1,'s1')}</div>
         <span class="ev-avg"><i>평균</i><b id="ev-a1-${id}">${avgTxt(r.avg1)}</b></span>
       </div>
       <div class="ev-grp">
-        <span class="ev-grp-h">2차<em>국·영·수·과·역·기</em></span>
+        <span class="ev-grp-h">2차<em>국·역·수·과·영·기</em></span>
         <div class="ev-cells">${evCellsHtml(id,sc,EV_S2,'s2')}</div>
         <span class="ev-avg"><i>평균</i><b id="ev-a2-${id}">${avgTxt(r.avg2)}</b></span>
       </div>
